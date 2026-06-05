@@ -1,0 +1,519 @@
+-- =========================================================
+--     GHOST HUB V4 (MOBILE) - DELTA STYLE & RGB BORDERS
+-- =========================================================
+
+local CoreGui = game:GetService("CoreGui")
+local Players = game:GetService("Players")
+local TeleportService = game:GetService("TeleportService")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+local Lighting = game:GetService("Lighting")
+
+local LocalPlayer = Players.LocalPlayer
+local joinTime = os.time()
+
+-- ================== SISTEMA DE ARQUIVOS ==================
+local folderName = "Saved Flags" -- Pasta exigida pelo usuário
+if isfolder and not isfolder(folderName) then
+    makefolder(folderName)
+end
+
+-- ================== PREVENÇÃO DE DUPLICATAS ==================
+if CoreGui:FindFirstChild("GhostHubV4") then
+    CoreGui.GhostHubV4:Destroy()
+end
+
+-- ================== SISTEMA DE FONTES ==================
+local fonts = {
+    Enum.Font.GothamBold,
+    Enum.Font.Arcade,      -- Fonte estilo Minecraft
+    Enum.Font.Cartoon,
+    Enum.Font.SciFi,
+    Enum.Font.Code
+}
+local fontIndex = 1
+local currentFont = fonts[fontIndex]
+
+local function ApplyFont(parent)
+    for _, v in pairs(parent:GetDescendants()) do
+        if v:IsA("TextLabel") or v:IsA("TextButton") or v:IsA("TextBox") then
+            -- Ignorar o X de fechar e ícones se necessário
+            if v.Text ~= "X" and not string.match(v.Text, "🚀") then
+                v.Font = currentFont
+            end
+        end
+    end
+end
+
+-- ================== CRIAÇÃO DA INTERFACE BASE ==================
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "GhostHubV4"
+ScreenGui.Parent = CoreGui or LocalPlayer:WaitForChild("PlayerGui")
+ScreenGui.ResetOnSpawn = false
+
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 520, 0, 340)
+MainFrame.Position = UDim2.new(0.5, -260, 0.5, -170)
+MainFrame.BackgroundColor3 = Color3.fromRGB(25, 26, 30) -- Cor moderna escura
+MainFrame.BorderSizePixel = 0
+MainFrame.Parent = ScreenGui
+Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 12)
+
+-- Borda RGB Animada
+local RGBStroke = Instance.new("UIStroke", MainFrame)
+RGBStroke.Thickness = 2.5
+RunService.RenderStepped:Connect(function()
+    RGBStroke.Color = Color3.fromHSV((tick() % 5) / 5, 1, 1)
+end)
+
+-- Barra de Título
+local TitleBar = Instance.new("Frame")
+TitleBar.Size = UDim2.new(1, 0, 0, 35)
+TitleBar.BackgroundColor3 = Color3.fromRGB(20, 21, 24)
+TitleBar.Parent = MainFrame
+Instance.new("UICorner", TitleBar).CornerRadius = UDim.new(0, 12)
+
+-- Cobre o canto inferior da barra de título para conectar com o corpo
+local TitleBottom = Instance.new("Frame")
+TitleBottom.Size = UDim2.new(1, 0, 0, 10)
+TitleBottom.Position = UDim2.new(0, 0, 1, -10)
+TitleBottom.BackgroundColor3 = Color3.fromRGB(20, 21, 24)
+TitleBottom.BorderSizePixel = 0
+TitleBottom.Parent = TitleBar
+
+local TitleText = Instance.new("TextLabel")
+TitleText.Size = UDim2.new(1, -20, 1, 0)
+TitleText.Position = UDim2.new(0, 15, 0, 0)
+TitleText.Text = "Ghost Hub V4"
+TitleText.TextColor3 = Color3.fromRGB(255, 255, 255)
+TitleText.Font = currentFont
+TitleText.TextSize = 15
+TitleText.TextXAlignment = Enum.TextXAlignment.Left
+TitleText.BackgroundTransparency = 1
+TitleText.Parent = TitleBar
+
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Size = UDim2.new(0, 35, 0, 35)
+CloseBtn.Position = UDim2.new(1, -35, 0, 0)
+CloseBtn.Text = "X"
+CloseBtn.TextColor3 = Color3.fromRGB(255, 70, 70)
+CloseBtn.BackgroundTransparency = 1
+CloseBtn.Font = Enum.Font.GothamBold
+CloseBtn.TextSize = 18
+CloseBtn.Parent = TitleBar
+CloseBtn.MouseButton1Click:Connect(function() ScreenGui:Destroy() end)
+
+-- ================== MENU LATERAL (SIDEBAR) ==================
+local Sidebar = Instance.new("Frame")
+Sidebar.Size = UDim2.new(0, 150, 1, -35)
+Sidebar.Position = UDim2.new(0, 0, 0, 35)
+Sidebar.BackgroundColor3 = Color3.fromRGB(20, 21, 24)
+Sidebar.BorderSizePixel = 0
+Sidebar.Parent = MainFrame
+
+local TabContainer = Instance.new("Frame")
+TabContainer.Size = UDim2.new(1, 0, 1, -130)
+TabContainer.BackgroundTransparency = 1
+TabContainer.Parent = Sidebar
+
+local TabListLayout = Instance.new("UIListLayout")
+TabListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+TabListLayout.Padding = UDim.new(0, 8)
+TabListLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+TabListLayout.Parent = TabContainer
+
+-- Margem inicial para as abas
+local TabPadding = Instance.new("UIPadding")
+TabPadding.PaddingTop = UDim.new(0, 10)
+TabPadding.Parent = TabContainer
+
+-- ================== PAINEL DO USUÁRIO ==================
+local UserPanel = Instance.new("Frame")
+UserPanel.Size = UDim2.new(1, 0, 0, 130)
+UserPanel.Position = UDim2.new(0, 0, 1, -130)
+UserPanel.BackgroundColor3 = Color3.fromRGB(15, 16, 18)
+UserPanel.BorderSizePixel = 0
+UserPanel.Parent = Sidebar
+Instance.new("UIStroke", UserPanel).Color = Color3.fromRGB(45, 45, 50)
+
+local Avatar = Instance.new("ImageLabel")
+Avatar.Size = UDim2.new(0, 40, 0, 40)
+Avatar.Position = UDim2.new(0, 10, 0, 10)
+Avatar.BackgroundTransparency = 1
+Avatar.Parent = UserPanel
+Instance.new("UICorner", Avatar).CornerRadius = UDim.new(1, 0)
+
+spawn(function()
+    local content, isReady = Players:GetUserThumbnailAsync(LocalPlayer.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size420x420)
+    if isReady then Avatar.Image = content end
+end)
+
+local NickLabel = Instance.new("TextLabel")
+NickLabel.Size = UDim2.new(1, -60, 0, 20)
+NickLabel.Position = UDim2.new(0, 60, 0, 20)
+NickLabel.Text = LocalPlayer.DisplayName
+NickLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+NickLabel.Font = currentFont
+NickLabel.TextSize = 12
+NickLabel.TextXAlignment = Enum.TextXAlignment.Left
+NickLabel.BackgroundTransparency = 1
+NickLabel.Parent = UserPanel
+
+local function CreateInfoText(posY)
+    local lbl = Instance.new("TextLabel")
+    lbl.Size = UDim2.new(1, -10, 0, 16)
+    lbl.Position = UDim2.new(0, 10, 0, posY)
+    lbl.TextColor3 = Color3.fromRGB(180, 180, 180)
+    lbl.Font = currentFont
+    lbl.TextSize = 10
+    lbl.TextXAlignment = Enum.TextXAlignment.Left
+    lbl.BackgroundTransparency = 1
+    lbl.Parent = UserPanel
+    return lbl
+end
+
+local HoraLabel = CreateInfoText(55)
+local UptimeLabel = CreateInfoText(75)
+local SessionLabel = CreateInfoText(95)
+
+local function FormatTime(seconds)
+    local hrs = math.floor(seconds / 3600)
+    local mins = math.floor((seconds % 3600) / 60)
+    local secs = math.floor(seconds % 60)
+    if hrs > 0 then
+        return string.format("%dh %dm %ds", hrs, mins, secs)
+    else
+        return string.format("%dm %ds", mins, secs)
+    end
+end
+
+RunService.RenderStepped:Connect(function()
+    HoraLabel.Text = "Brasília: " .. os.date("%H:%M:%S")
+    UptimeLabel.Text = "Aberto há: " .. FormatTime(Workspace.DistributedGameTime)
+    SessionLabel.Text = "Sessão: " .. FormatTime(os.time() - joinTime)
+end)
+
+-- ================== ÁREA DE CONTEÚDO (Direita) ==================
+local ContentArea = Instance.new("Frame")
+ContentArea.Size = UDim2.new(1, -150, 1, -35)
+ContentArea.Position = UDim2.new(0, 150, 0, 35)
+ContentArea.BackgroundTransparency = 1
+ContentArea.Parent = MainFrame
+
+local Tabs = {}
+local function CreateTabFrame(name)
+    local frame = Instance.new("Frame")
+    frame.Name = name
+    frame.Size = UDim2.new(1, 0, 1, 0)
+    frame.BackgroundTransparency = 1
+    frame.Visible = false
+    frame.Parent = ContentArea
+    Tabs[name] = frame
+    return frame
+end
+
+CreateTabFrame("Booster")
+CreateTabFrame("ServerConfigs")
+CreateTabFrame("SavedFlags")
+
+local function SwitchTab(tabName)
+    for k, v in pairs(Tabs) do
+        v.Visible = (k == tabName)
+    end
+end
+
+local function CreateTabButton(text, targetTab)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(1, -20, 0, 35)
+    btn.BackgroundColor3 = Color3.fromRGB(35, 38, 45)
+    btn.Text = text
+    btn.TextColor3 = Color3.fromRGB(220, 220, 220)
+    btn.Font = currentFont
+    btn.TextSize = 13
+    btn.Parent = TabContainer
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 8)
+    
+    btn.MouseButton1Click:Connect(function() SwitchTab(targetTab) end)
+end
+
+CreateTabButton("🚀 Booster", "Booster")
+CreateTabButton("⚙️ Server Configs", "ServerConfigs")
+CreateTabButton("📁 Saved Flags", "SavedFlags")
+
+Tabs["Booster"].Visible = true
+
+-- ================== CONTEÚDO: BOOSTER ==================
+local TextBoxFlags = Instance.new("TextBox")
+TextBoxFlags.Size = UDim2.new(1, -20, 0, 150)
+TextBoxFlags.Position = UDim2.new(0, 10, 0, 10)
+TextBoxFlags.BackgroundColor3 = Color3.fromRGB(20, 21, 24)
+TextBoxFlags.TextColor3 = Color3.fromRGB(220, 220, 220)
+TextBoxFlags.TextSize = 12
+TextBoxFlags.Font = currentFont
+TextBoxFlags.MultiLine = true
+TextBoxFlags.TextYAlignment = Enum.TextYAlignment.Top
+TextBoxFlags.TextXAlignment = Enum.TextXAlignment.Left
+TextBoxFlags.PlaceholderText = 'Cole as flags aqui...'
+TextBoxFlags.Text = "" -- Tira o texto "TextBox"
+TextBoxFlags.Parent = Tabs["Booster"]
+Instance.new("UICorner", TextBoxFlags).CornerRadius = UDim.new(0, 8)
+Instance.new("UIStroke", TextBoxFlags).Color = Color3.fromRGB(50, 55, 65)
+
+local ClearFlagsBtn = Instance.new("TextButton")
+ClearFlagsBtn.Size = UDim2.new(0.5, -15, 0, 40)
+ClearFlagsBtn.Position = UDim2.new(0, 10, 0, 175)
+ClearFlagsBtn.BackgroundColor3 = Color3.fromRGB(150, 40, 40)
+ClearFlagsBtn.Text = "🗑️ Clear Flags"
+ClearFlagsBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+ClearFlagsBtn.Font = currentFont
+ClearFlagsBtn.TextSize = 14
+ClearFlagsBtn.Parent = Tabs["Booster"]
+Instance.new("UICorner", ClearFlagsBtn).CornerRadius = UDim.new(0, 8)
+
+local InjectBtn = Instance.new("TextButton")
+InjectBtn.Size = UDim2.new(0.5, -15, 0, 40)
+InjectBtn.Position = UDim2.new(0.5, 5, 0, 175)
+InjectBtn.BackgroundColor3 = Color3.fromRGB(40, 100, 200)
+InjectBtn.Text = "⚡ Injetar"
+InjectBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+InjectBtn.Font = currentFont
+InjectBtn.TextSize = 14
+InjectBtn.Parent = Tabs["Booster"]
+Instance.new("UICorner", InjectBtn).CornerRadius = UDim.new(0, 8)
+
+local RemoveFXBtn = Instance.new("TextButton")
+RemoveFXBtn.Size = UDim2.new(1, -20, 0, 40)
+RemoveFXBtn.Position = UDim2.new(0, 10, 0, 225)
+RemoveFXBtn.BackgroundColor3 = Color3.fromRGB(180, 80, 20)
+RemoveFXBtn.Text = "Desativar Movimentos/Efeitos"
+RemoveFXBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+RemoveFXBtn.Font = currentFont
+RemoveFXBtn.TextSize = 14
+RemoveFXBtn.Parent = Tabs["Booster"]
+Instance.new("UICorner", RemoveFXBtn).CornerRadius = UDim.new(0, 8)
+
+local setflag = setfflag or (getgenv and getgenv().setfflag)
+
+ClearFlagsBtn.MouseButton1Click:Connect(function()
+    TextBoxFlags.Text = ""
+end)
+
+InjectBtn.MouseButton1Click:Connect(function()
+    if not setflag then return print("Executor sem suporte") end
+    for linha in string.gmatch(TextBoxFlags.Text, "[^\r\n]+") do
+        local k, v = string.match(linha, "[\"']?([%w_]+)[\"']?%s*[:=]%s*[\"']?([%w_]+)[\"']?")
+        if k and v then pcall(function() setflag(k, string.gsub(v, ",", "")) end) end
+    end
+end)
+
+RemoveFXBtn.MouseButton1Click:Connect(function()
+    if setflag then
+        pcall(function() setflag("FFlagDisableAnimations", "True") end)
+        pcall(function() setflag("FFlagDisableParticles", "True") end)
+    end
+    Lighting.GlobalShadows = false
+    Lighting.FogEnd = 9e9
+    for _, v in pairs(Lighting:GetDescendants()) do
+        if v:IsA("PostEffect") or v:IsA("Atmosphere") or v:IsA("Sky") then v:Destroy() end
+    end
+    for _, v in pairs(Workspace:GetDescendants()) do
+        if v:IsA("ParticleEmitter") or v:IsA("Trail") or v:IsA("Beam") or v:IsA("Fire") or v:IsA("Sparkles") then
+            v.Enabled = false v:Destroy()
+        end
+    end
+end)
+
+-- ================== CONTEÚDO: SERVER CONFIGS ==================
+local ChangeFontBtn = Instance.new("TextButton")
+ChangeFontBtn.Size = UDim2.new(1, -20, 0, 45)
+ChangeFontBtn.Position = UDim2.new(0, 10, 0, 20)
+ChangeFontBtn.BackgroundColor3 = Color3.fromRGB(80, 40, 150)
+ChangeFontBtn.Text = "🔠 Trocar Fonte (Estilo)"
+ChangeFontBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+ChangeFontBtn.Font = currentFont
+ChangeFontBtn.TextSize = 15
+ChangeFontBtn.Parent = Tabs["ServerConfigs"]
+Instance.new("UICorner", ChangeFontBtn).CornerRadius = UDim.new(0, 8)
+
+local RejoinBtn = Instance.new("TextButton")
+RejoinBtn.Size = UDim2.new(1, -20, 0, 45)
+RejoinBtn.Position = UDim2.new(0, 10, 0, 80)
+RejoinBtn.BackgroundColor3 = Color3.fromRGB(50, 55, 65)
+RejoinBtn.Text = "🔄 Rejoin (Reconectar)"
+RejoinBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+RejoinBtn.Font = currentFont
+RejoinBtn.TextSize = 15
+RejoinBtn.Parent = Tabs["ServerConfigs"]
+Instance.new("UICorner", RejoinBtn).CornerRadius = UDim.new(0, 8)
+
+ChangeFontBtn.MouseButton1Click:Connect(function()
+    fontIndex = fontIndex + 1
+    if fontIndex > #fonts then fontIndex = 1 end
+    currentFont = fonts[fontIndex]
+    ApplyFont(ScreenGui)
+end)
+
+RejoinBtn.MouseButton1Click:Connect(function()
+    RejoinBtn.Text = "Reconectando..."
+    if #Players:GetPlayers() <= 1 then
+        LocalPlayer:Kick("\nRejoin falhou.\nVocê era o único no servidor.")
+        task.wait()
+        TeleportService:Teleport(game.PlaceId, LocalPlayer)
+    else
+        TeleportService:TeleportToPlaceInstance(game.PlaceId, game.JobId, LocalPlayer)
+    end
+end)
+
+-- ================== CONTEÚDO: SAVED FLAGS (ESTILO DELTA) ==================
+-- Barra Superior de Salvar
+local SaveTopBar = Instance.new("Frame")
+SaveTopBar.Size = UDim2.new(1, -20, 0, 45)
+SaveTopBar.Position = UDim2.new(0, 10, 0, 10)
+SaveTopBar.BackgroundColor3 = Color3.fromRGB(30, 32, 38)
+SaveTopBar.Parent = Tabs["SavedFlags"]
+Instance.new("UICorner", SaveTopBar).CornerRadius = UDim.new(0, 8)
+
+local SaveNameInput = Instance.new("TextBox")
+SaveNameInput.Size = UDim2.new(0.65, -10, 1, 0)
+SaveNameInput.Position = UDim2.new(0, 10, 0, 0)
+SaveNameInput.BackgroundTransparency = 1
+SaveNameInput.TextColor3 = Color3.fromRGB(255, 255, 255)
+SaveNameInput.PlaceholderText = "Nome da Flag (Sem .txt)"
+SaveNameInput.Text = ""
+SaveNameInput.Font = currentFont
+SaveNameInput.TextSize = 13
+SaveNameInput.TextXAlignment = Enum.TextXAlignment.Left
+SaveNameInput.Parent = SaveTopBar
+
+local SaveBtn = Instance.new("TextButton")
+SaveBtn.Size = UDim2.new(0.35, -10, 0, 30)
+SaveBtn.Position = UDim2.new(0.65, 0, 0.5, -15)
+SaveBtn.BackgroundColor3 = Color3.fromRGB(60, 100, 255) -- Azul Delta
+SaveBtn.Text = "UPLOAD"
+SaveBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+SaveBtn.Font = currentFont
+SaveBtn.TextSize = 12
+SaveBtn.Parent = SaveTopBar
+Instance.new("UICorner", SaveBtn).CornerRadius = UDim.new(0, 6)
+
+local SavedScroll = Instance.new("ScrollingFrame")
+SavedScroll.Size = UDim2.new(1, -20, 1, -75)
+SavedScroll.Position = UDim2.new(0, 10, 0, 65)
+SavedScroll.BackgroundTransparency = 1
+SavedScroll.ScrollBarThickness = 2
+SavedScroll.Parent = Tabs["SavedFlags"]
+
+local SavedLayout = Instance.new("UIListLayout")
+SavedLayout.Padding = UDim.new(0, 8)
+SavedLayout.Parent = SavedScroll
+
+local function LoadSavedFiles()
+    for _, v in pairs(SavedScroll:GetChildren()) do
+        if v:IsA("Frame") then v:Destroy() end
+    end
+    
+    if listfiles then
+        local files = listfiles(folderName)
+        for _, file in pairs(files) do
+            local fileName = file:match("([^/]+)$") or file:match("([^\\]+)$")
+            
+            -- Fundo escuro estilo Delta List
+            local ItemFrame = Instance.new("Frame")
+            ItemFrame.Size = UDim2.new(1, 0, 0, 45)
+            ItemFrame.BackgroundColor3 = Color3.fromRGB(35, 37, 43)
+            ItemFrame.Parent = SavedScroll
+            Instance.new("UICorner", ItemFrame).CornerRadius = UDim.new(0, 8)
+            
+            local TitleLabel = Instance.new("TextLabel")
+            TitleLabel.Size = UDim2.new(0.5, 0, 1, 0)
+            TitleLabel.Position = UDim2.new(0, 15, 0, 0)
+            TitleLabel.BackgroundTransparency = 1
+            TitleLabel.Text = fileName
+            TitleLabel.TextColor3 = Color3.fromRGB(230, 230, 230)
+            TitleLabel.Font = currentFont
+            TitleLabel.TextSize = 13
+            TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
+            TitleLabel.Parent = ItemFrame
+            
+            local ExecBtn = Instance.new("TextButton")
+            ExecBtn.Size = UDim2.new(0, 75, 0, 28)
+            ExecBtn.Position = UDim2.new(1, -85, 0.5, -14)
+            ExecBtn.BackgroundColor3 = Color3.fromRGB(50, 52, 60)
+            ExecBtn.Text = "EXECUTE"
+            ExecBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
+            ExecBtn.Font = currentFont
+            ExecBtn.TextSize = 11
+            ExecBtn.Parent = ItemFrame
+            Instance.new("UICorner", ExecBtn).CornerRadius = UDim.new(0, 6)
+            
+            local DelBtn = Instance.new("TextButton")
+            DelBtn.Size = UDim2.new(0, 65, 0, 28)
+            DelBtn.Position = UDim2.new(1, -155, 0.5, -14)
+            DelBtn.BackgroundColor3 = Color3.fromRGB(50, 52, 60)
+            DelBtn.Text = "DELETE"
+            DelBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
+            DelBtn.Font = currentFont
+            DelBtn.TextSize = 11
+            DelBtn.Parent = ItemFrame
+            Instance.new("UICorner", DelBtn).CornerRadius = UDim.new(0, 6)
+            
+            ExecBtn.MouseButton1Click:Connect(function()
+                if readfile then
+                    TextBoxFlags.Text = readfile(file)
+                    SwitchTab("Booster")
+                end
+            end)
+            
+            DelBtn.MouseButton1Click:Connect(function()
+                if delfile then
+                    delfile(file)
+                    LoadSavedFiles()
+                end
+            end)
+        end
+    end
+end
+
+SaveBtn.MouseButton1Click:Connect(function()
+    if writefile and SaveNameInput.Text ~= "" then
+        local name = SaveNameInput.Text:gsub(".txt", "") .. ".txt"
+        writefile(folderName .. "/" .. name, TextBoxFlags.Text)
+        SaveNameInput.Text = ""
+        SaveNameInput.PlaceholderText = "Salvo!"
+        LoadSavedFiles()
+        task.wait(1.5)
+        SaveNameInput.PlaceholderText = "Nome da Flag (Sem .txt)"
+    end
+end)
+
+LoadSavedFiles()
+ApplyFont(ScreenGui)
+
+-- ================== LÓGICA DE ARRASTAR (DRAG) ==================
+local UserInputService = game:GetService("UserInputService")
+local dragging, dragInput, dragStart, startPos
+
+TitleBar.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true dragStart = input.Position startPos = MainFrame.Position
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+        dragInput = input
+    end
+end)
+
+RunService.Heartbeat:Connect(function()
+    if dragging and dragInput then
+        local delta = dragInput.Position - dragStart
+        MainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = false dragInput = nil
+    end
+end)
